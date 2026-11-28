@@ -53,6 +53,7 @@ builder.Services.AddBaytProvider();
 
 // Register Orbit Console
 builder.Services.AddOrbitConsole();
+builder.Services.AddOrbitMcp();
 
 builder.Services.AddHangfireInfrastructure(builder.Configuration);
 
@@ -99,6 +100,7 @@ app.UseAntiforgery();
 
 app.MapGet("/api/health", () => Results.Ok("Healthy")).AllowAnonymous();
 app.MapControllers();
+app.MapOrbitMcp();
 app.MapOrbitConsole();
 
 await app.MigrateDatabaseAsync();
