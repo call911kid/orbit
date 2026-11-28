@@ -34,6 +34,14 @@ public partial class JobPostingsManager : ComponentBase, IDisposable
         "false" => false,
         _ => null
     };
+    private string SelectedAppliedFilterString { get; set; } = string.Empty;
+    private bool? SelectedAppliedFilter => SelectedAppliedFilterString switch
+    {
+        "true" => true,
+        "false" => false,
+        _ => null
+    };
+    private readonly HashSet<Guid> togglingIds = [];
 
     protected override async Task OnInitializedAsync()
     {
@@ -92,7 +100,8 @@ public partial class JobPostingsManager : ComponentBase, IDisposable
                 pageSize: pageSize,
                 source: SelectedSource,
                 search: SearchTerm,
-                isBlocked: SelectedBlockedFilter
+                isBlocked: SelectedBlockedFilter,
+                isApplied: SelectedAppliedFilter
             );
 
             jobItems = [.. pagedResponse.Items];
@@ -109,6 +118,40 @@ public partial class JobPostingsManager : ComponentBase, IDisposable
         {
             isLoading = false;
             StateHasChanged();
+        }
+    }
+
+    private async Task ToggleAppliedAsync(JobPostingDto job)
+    {
+        if (!togglingIds.Add(job.Id)) return;
+
+        var nextApplied = !job.IsApplied;
+        try
+        {
+            await ApiClient.SetJobPostingAppliedAsync(State.ServerUrl, State.SecretKey, job.Id, nextApplied);
+
+            if (SelectedAppliedFilter.HasValue && SelectedAppliedFilter.Value != nextApplied)
+            {
+                await LoadDataAsync();
+            }
+            else
+            {
+                var index = jobItems.FindIndex(item => item.Id == job.Id);
+                if (index >= 0)
+                {
+                    jobItems[index] = job with { IsApplied = nextApplied };
+                }
+            }
+
+            State.ShowToast(nextApplied ? "Marked job posting as applied." : "Marked job posting as not applied.");
+        }
+        catch (Exception ex)
+        {
+            State.ShowToast($"Failed to update applied status: {ex.Message}");
+        }
+        finally
+        {
+            togglingIds.Remove(job.Id);
         }
     }
 
