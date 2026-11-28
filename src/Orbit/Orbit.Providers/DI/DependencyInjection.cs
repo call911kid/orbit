@@ -1,3 +1,4 @@
+using Orbit.Providers.Bayt;
 using Orbit.Providers.Contracts;
 using Orbit.Providers.LinkedIn;
 using Microsoft.Extensions.DependencyInjection;
@@ -7,8 +8,15 @@ namespace Orbit.Providers.DI;
 public static class DependencyInjection
 {
     public static IServiceCollection AddLinkedInProvider(this IServiceCollection services)
+        => services.AddScrapingProvider<LinkedInProvider>();
+
+    public static IServiceCollection AddBaytProvider(this IServiceCollection services)
+        => services.AddScrapingProvider<BaytProvider>();
+
+    private static IServiceCollection AddScrapingProvider<TProvider>(this IServiceCollection services)
+        where TProvider : class, IPostingProvider
     {
-        services.AddHttpClient<IPostingProvider, LinkedInProvider>(client =>
+        services.AddHttpClient<IPostingProvider, TProvider>(client =>
         {
             client.Timeout = TimeSpan.FromSeconds(10);
             client.DefaultRequestHeaders.UserAgent.ParseAdd(
