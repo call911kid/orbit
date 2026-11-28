@@ -143,3 +143,14 @@ public sealed record CreatedApiKeyModel(
     DateTime ExpiresAt,
     DateTime CreatedAt
 );
+
+public sealed record CareerPageStatsModel(int VisitedTodayCount, int VisitedWeekCount, int TotalCount);
+
+public sealed record CareerPageDto(
+    Guid Id,
+    string CompanyName,
+    string Url,
+    DateTime? LastVisitedAt,
+    string? Notes,
+    DateTime CreatedAt
+);

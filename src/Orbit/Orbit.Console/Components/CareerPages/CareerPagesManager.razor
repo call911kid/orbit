@@ -1,0 +1,98 @@
+@namespace Orbit.Console.Components.CareerPages
+
+<div class="p-5 sm:p-6 w-full">
+    <div class="flex items-center justify-between pb-4 border-b border-slate-200/80 mb-4 flex-wrap gap-3">
+        <div class="flex items-center gap-2.5 font-mono text-xs">
+            <span class="text-slate-400">VISITED TODAY:</span>
+            <span class="font-bold text-emerald-700">@State.CareerPageStats.VisitedTodayCount</span>
+            <span class="text-slate-200">/</span>
+            <span class="text-slate-400">WEEK:</span>
+            <span class="font-bold text-slate-700">@State.CareerPageStats.VisitedWeekCount</span>
+            <span class="text-slate-200">/</span>
+            <span class="text-slate-400">TOTAL:</span>
+            <span class="font-bold text-slate-700">@State.CareerPageStats.TotalCount</span>
+        </div>
+
+        <div class="flex items-center gap-2 flex-wrap">
+            <div class="flex items-center gap-0.5 bg-slate-100 p-0.5 rounded-lg border border-slate-200 text-[11px] font-mono">
+                <button type="button"
+                        @onclick="() => SetVisitFilterAsync(null)"
+                        class="px-2.5 py-1 rounded-md transition-colors cursor-pointer @(unvisitedFilter is null ? "bg-white text-slate-900 font-bold shadow-2xs" : "text-slate-500 hover:text-slate-800")">
+                    ALL
+                </button>
+                <button type="button"
+                        @onclick="() => SetVisitFilterAsync(true)"
+                        class="px-2.5 py-1 rounded-md transition-colors cursor-pointer @(unvisitedFilter == true ? "bg-white text-amber-700 font-bold shadow-2xs" : "text-slate-500 hover:text-slate-800")">
+                    UNVISITED
+                </button>
+                <button type="button"
+                        @onclick="() => SetVisitFilterAsync(false)"
+                        class="px-2.5 py-1 rounded-md transition-colors cursor-pointer @(unvisitedFilter == false ? "bg-white text-[#0f766e] font-bold shadow-2xs" : "text-slate-500 hover:text-slate-800")">
+                    VISITED
+                </button>
+            </div>
+
+            <input type="text"
+                   placeholder="Search company or URL..."
+                   class="font-mono text-xs px-2.5 py-1 rounded border border-slate-200 bg-slate-50/80 focus:bg-white focus:outline-none focus:border-[#0f766e] w-48"
+                   @bind="SearchTerm"
+                   @bind:event="oninput"
+                   @onkeydown="HandleSearchKeyDownAsync" />
+            <button type="button"
+                    class="text-xs px-2.5 py-1 rounded border border-slate-200 text-slate-600 hover:bg-slate-100 transition-colors font-mono cursor-pointer"
+                    @onclick="HandleSearchClickAsync">
+                Filter
+            </button>
+        </div>
+    </div>
+
+    <CareerPageCreateForm IsBusy="isCreating"
+                          ResetVersion="createResetVersion"
+                          OnCreate="HandleCreateAsync" />
+
+    <CareerPagesTable Items="items"
+                      StartRowNumber="@(((currentPage - 1) * pageSize) + 1)"
+                      IsLoading="isLoading"
+                      ErrorMessage="@loadError"
+                      HasActiveFilters="@HasActiveFilters"
+                      UserTimeZone="State.UserTimeZone"
+                      BusyStampId="busyStampId"
+                      BusyDeleteId="busyDeleteId"
+                      OnRetry="LoadDataAsync"
+                      OnStampVisit="HandleStampVisitAsync"
+                      OnEdit="HandleOpenEdit"
+                      OnDelete="HandleDeleteAsync" />
+
+    <div class="flex items-center justify-between pt-3 font-mono text-[11px] text-slate-400">
+        <div>
+            @if (totalCount > 0)
+            {
+                <span>ROWS: @(((currentPage - 1) * pageSize) + 1)–@Math.Min(currentPage * pageSize, totalCount) OF @totalCount</span>
+            }
+            else
+            {
+                <span>ROWS: 0 OF 0</span>
+            }
+        </div>
+        <div class="flex items-center gap-2 text-slate-600">
+            <button type="button"
+                    class="cursor-pointer hover:text-slate-900 disabled:opacity-40 disabled:cursor-not-allowed"
+                    disabled="@(!hasPreviousPage || isLoading)"
+                    @onclick="GoToPreviousPageAsync">
+                [PREV]
+            </button>
+            <span class="text-slate-900 font-bold">PAGE @currentPage / @Math.Max(1, totalPages)</span>
+            <button type="button"
+                    class="cursor-pointer hover:text-slate-900 disabled:opacity-40 disabled:cursor-not-allowed"
+                    disabled="@(!hasNextPage || isLoading)"
+                    @onclick="GoToNextPageAsync">
+                [NEXT]
+            </button>
+        </div>
+    </div>
+</div>
+
+<CareerPageEditDialog Page="editingPage"
+                      IsSaving="isSavingEdit"
+                      OnSave="HandleSaveEditAsync"
+                      OnCancel="HandleCloseEdit" />

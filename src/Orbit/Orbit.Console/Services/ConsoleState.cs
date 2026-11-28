@@ -36,6 +36,7 @@ public sealed class ConsoleState
     public List<ExcludedCompanyModel> ExcludedCompanies { get; private set; } = [];
     public List<ApiKeyItemModel> ApiKeys { get; private set; } = [];
     public JobPostingStatsModel JobStats { get; private set; } = new(0, 0, 0);
+    public CareerPageStatsModel CareerPageStats { get; private set; } = new(0, 0, 0);
     public SearchProfileViewModel? SelectedProfile { get; private set; }
     public TimeZoneInfo? UserTimeZone { get; set; }
 
@@ -103,6 +104,7 @@ public sealed class ConsoleState
             Profiles = await _apiClient.GetProfilesAsync(ServerUrl, SecretKey);
             ExcludedCompanies = await _apiClient.GetExcludedCompaniesAsync(ServerUrl, SecretKey);
             JobStats = await _apiClient.GetJobPostingStatsAsync(ServerUrl, SecretKey);
+            CareerPageStats = await _apiClient.GetCareerPageStatsAsync(ServerUrl, SecretKey);
             await TryLoadApiKeysAsync();
 
             if (Profiles.Count == 0)
@@ -152,6 +154,7 @@ public sealed class ConsoleState
         SecretKey = string.Empty;
         GateError = string.Empty;
         ApiKeys = [];
+        CareerPageStats = new(0, 0, 0);
         NotifyStateChanged();
     }
 
@@ -594,6 +597,18 @@ public sealed class ConsoleState
         try
         {
             JobStats = await _apiClient.GetJobPostingStatsAsync(ServerUrl, SecretKey);
+            NotifyStateChanged();
+        }
+        catch
+        {
+        }
+    }
+
+    public async Task RefreshCareerPageStatsAsync()
+    {
+        try
+        {
+            CareerPageStats = await _apiClient.GetCareerPageStatsAsync(ServerUrl, SecretKey);
             NotifyStateChanged();
         }
         catch
