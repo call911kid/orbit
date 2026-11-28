@@ -121,7 +121,8 @@ public sealed record JobPostingDto(
     PostingSource Source,
     string? DescriptionSnippet,
     DateTime CreatedAt,
-    bool IsCompanyBlocked = false
+    bool IsCompanyBlocked = false,
+    bool IsApplied = false
 );
 
 public sealed record ApiKeyItemModel(

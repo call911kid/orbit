@@ -199,7 +199,8 @@ public sealed class OrbitApiClient
         int pageSize = 20,
         PostingSource? source = null,
         string? search = null,
-        bool? isBlocked = null)
+        bool? isBlocked = null,
+        bool? isApplied = null)
     {
         var client = CreateClient(baseUrl, apiKey);
         var query = new List<string>
@@ -211,10 +212,24 @@ public sealed class OrbitApiClient
         if (source.HasValue) query.Add($"source={source.Value}");
         if (!string.IsNullOrWhiteSpace(search)) query.Add($"search={Uri.EscapeDataString(search.Trim())}");
         if (isBlocked.HasValue) query.Add($"isBlocked={isBlocked.Value.ToString().ToLowerInvariant()}");
+        if (isApplied.HasValue) query.Add($"isApplied={isApplied.Value.ToString().ToLowerInvariant()}");
 
         var url = $"api/job-postings?{string.Join("&", query)}";
         var response = await client.GetFromJsonAsync<ApiEnvelope<PagedResponse<JobPostingDto>>>(url, JsonOptions);
         return response?.Data ?? new PagedResponse<JobPostingDto>([], page, pageSize, 0);
+    }
+
+    public async Task SetJobPostingAppliedAsync(
+        string baseUrl,
+        string apiKey,
+        Guid id,
+        bool isApplied,
+        CancellationToken cancellationToken = default)
+    {
+        var client = CreateClient(baseUrl, apiKey);
+        var payload = new { isApplied };
+        var response = await client.PutAsJsonAsync($"api/job-postings/{id}/applied", payload, JsonOptions, cancellationToken);
+        await EnsureSuccessOrThrowAsync(response, cancellationToken);
     }
 
     public async Task<List<ApiKeyItemModel>> GetApiKeysAsync(string baseUrl, string apiKey, CancellationToken cancellationToken = default)

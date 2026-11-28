@@ -15,7 +15,8 @@ public record GetJobPostingsQuery(
     PagingQuery Paging,
     PostingSource? Source = null,
     string? Search = null,
-    bool? IsBlocked = null
+    bool? IsBlocked = null,
+    bool? IsApplied = null
 ) : IRequest<PagedResponse<GetJobPostingsResponse>>;
 
 public sealed record GetJobPostingsResponse(
@@ -28,7 +29,8 @@ public sealed record GetJobPostingsResponse(
     PostingSource Source,
     string? DescriptionSnippet,
     DateTime CreatedAt,
-    bool IsCompanyBlocked
+    bool IsCompanyBlocked,
+    bool IsApplied
 );
 
 public class GetJobPostingsQueryHandler : IRequestHandler<GetJobPostingsQuery, PagedResponse<GetJobPostingsResponse>>
@@ -67,6 +69,11 @@ public class GetJobPostingsQueryHandler : IRequestHandler<GetJobPostingsQuery, P
                     .Any(e => e.NormalizedName == p.Company.Trim().ToLower()));
         }
 
+        if (request.IsApplied.HasValue)
+        {
+            query = query.Where(p => p.IsApplied == request.IsApplied.Value);
+        }
+
         var totalCount = await query.CountAsync(cancellationToken);
 
         var items = await query
@@ -84,7 +91,8 @@ public class GetJobPostingsQueryHandler : IRequestHandler<GetJobPostingsQuery, P
                 p.Source,
                 p.DescriptionSnippet,
                 p.CreatedAt,
-                _context.ExcludedCompanies.Any(e => e.NormalizedName == p.Company.Trim().ToLower())
+                _context.ExcludedCompanies.Any(e => e.NormalizedName == p.Company.Trim().ToLower()),
+                p.IsApplied
             ))
             .ToListAsync(cancellationToken);
 
