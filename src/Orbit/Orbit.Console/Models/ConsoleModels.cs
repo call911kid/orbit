@@ -122,7 +122,9 @@ public sealed record JobPostingDto(
     string? DescriptionSnippet,
     DateTime CreatedAt,
     bool IsCompanyBlocked = false,
-    bool IsApplied = false
+    bool IsApplied = false,
+    DiscoveryOrigin DiscoveryOrigin = DiscoveryOrigin.System,
+    string? DiscoveredBy = null
 );
 
 public sealed record ApiKeyItemModel(
