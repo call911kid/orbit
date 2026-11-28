@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
+using Orbit.Common.Enums;
 using Orbit.DAL.Models;
 
 namespace Orbit.DAL.Configurations;
@@ -37,8 +38,18 @@ public class JobPostingConfiguration : IEntityTypeConfiguration<JobPosting>
             .IsRequired()
             .HasDefaultValue(false);
 
+        builder.Property(jp => jp.DiscoveryOrigin)
+            .HasConversion<string>()
+            .HasMaxLength(50)
+            .HasDefaultValue(DiscoveryOrigin.System);
+
+        builder.Property(jp => jp.DiscoveredBy)
+            .HasMaxLength(100);
+
         builder.HasIndex(jp => new { jp.Source, jp.Url })
             .IsUnique();
+
+        builder.HasIndex(jp => jp.DiscoveredBy);
 
         builder.HasIndex(jp => jp.CreatedAt);
 

@@ -160,6 +160,17 @@ namespace Orbit.DAL.Migrations
                         .HasColumnType("bit")
                         .HasDefaultValue(false);
 
+                    b.Property<string>("DiscoveredBy")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<string>("DiscoveryOrigin")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)")
+                        .HasDefaultValue("System");
+
                     b.Property<bool>("IsDeleted")
                         .HasColumnType("bit");
 
@@ -190,6 +201,8 @@ namespace Orbit.DAL.Migrations
                     b.HasKey("Id");
 
                     b.HasIndex("CreatedAt");
+
+                    b.HasIndex("DiscoveredBy");
 
                     b.HasIndex("Source", "Url")
                         .IsUnique();

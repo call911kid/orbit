@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
 using Orbit.BLL.Commands.JobPostings;
@@ -56,5 +57,20 @@ public class JobPostingsController : ControllerBase
     {
         var stats = await _mediator.Send(new GetJobPostingStatsQuery(), cancellationToken);
         return Ok(ApiResponse.Success(stats));
+    }
+
+    [Authorize(Roles = $"{Roles.Admin},{Roles.Agent}")]
+    [HttpPost]
+    public async Task<IActionResult> Create(
+        [FromBody] IReadOnlyList<CreateJobPostingItem> postings,
+        CancellationToken cancellationToken)
+    {
+        var origin = User.IsInRole(Roles.Agent) ? DiscoveryOrigin.Agent : DiscoveryOrigin.System;
+        var discoveredBy = User.Identity?.Name ?? "System";
+
+        var command = new CreateJobPostingsCommand(postings, origin, discoveredBy);
+        var result = await _mediator.Send(command, cancellationToken);
+
+        return Ok(ApiResponse.Success(result));
     }
 }
