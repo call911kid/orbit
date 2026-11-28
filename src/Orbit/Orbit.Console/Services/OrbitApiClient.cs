@@ -268,6 +268,108 @@ public sealed class OrbitApiClient
         await EnsureSuccessOrThrowAsync(response, cancellationToken);
     }
 
+    public async Task<CareerPageStatsModel> GetCareerPageStatsAsync(
+        string baseUrl,
+        string apiKey,
+        CancellationToken cancellationToken = default)
+    {
+        var client = CreateClient(baseUrl, apiKey);
+        var response = await client.GetAsync("api/career-pages/stats", cancellationToken);
+        await EnsureSuccessOrThrowAsync(response, cancellationToken);
+
+        var result = await response.Content.ReadFromJsonAsync<ApiEnvelope<CareerPageStatsModel>>(JsonOptions, cancellationToken);
+        return result?.Data ?? new CareerPageStatsModel(0, 0, 0);
+    }
+
+    public async Task<PagedResponse<CareerPageDto>> GetCareerPagesAsync(
+        string baseUrl,
+        string apiKey,
+        int page = 1,
+        int pageSize = 20,
+        string? search = null,
+        bool? unvisitedOnly = null,
+        CancellationToken cancellationToken = default)
+    {
+        var client = CreateClient(baseUrl, apiKey);
+        var query = new List<string>
+        {
+            $"Page={page}",
+            $"PageSize={pageSize}"
+        };
+
+        if (!string.IsNullOrWhiteSpace(search))
+        {
+            query.Add($"search={Uri.EscapeDataString(search.Trim())}");
+        }
+
+        if (unvisitedOnly.HasValue)
+        {
+            query.Add($"unvisitedOnly={unvisitedOnly.Value.ToString().ToLowerInvariant()}");
+        }
+
+        var response = await client.GetAsync($"api/career-pages?{string.Join("&", query)}", cancellationToken);
+        await EnsureSuccessOrThrowAsync(response, cancellationToken);
+
+        var result = await response.Content.ReadFromJsonAsync<ApiEnvelope<PagedResponse<CareerPageDto>>>(JsonOptions, cancellationToken);
+        return result?.Data ?? new PagedResponse<CareerPageDto>([], page, pageSize, 0);
+    }
+
+    public async Task<Guid> CreateCareerPageAsync(
+        string baseUrl,
+        string apiKey,
+        string companyName,
+        string url,
+        string? notes = null,
+        CancellationToken cancellationToken = default)
+    {
+        var client = CreateClient(baseUrl, apiKey);
+        var payload = new { companyName, url, notes };
+        var response = await client.PostAsJsonAsync("api/career-pages", payload, JsonOptions, cancellationToken);
+        await EnsureSuccessOrThrowAsync(response, cancellationToken);
+
+        var result = await response.Content.ReadFromJsonAsync<ApiEnvelope<Guid>>(JsonOptions, cancellationToken);
+        return result?.Data ?? Guid.Empty;
+    }
+
+    public async Task UpdateCareerPageAsync(
+        string baseUrl,
+        string apiKey,
+        Guid id,
+        string companyName,
+        string url,
+        string? notes = null,
+        CancellationToken cancellationToken = default)
+    {
+        var client = CreateClient(baseUrl, apiKey);
+        var payload = new { companyName, url, notes };
+        var response = await client.PutAsJsonAsync($"api/career-pages/{id}", payload, JsonOptions, cancellationToken);
+        await EnsureSuccessOrThrowAsync(response, cancellationToken);
+    }
+
+    public async Task RecordCareerPageVisitAsync(
+        string baseUrl,
+        string apiKey,
+        Guid id,
+        string? notes = null,
+        CancellationToken cancellationToken = default)
+    {
+        var client = CreateClient(baseUrl, apiKey);
+        var payload = new { notes };
+        var response = await client.PutAsJsonAsync($"api/career-pages/{id}/visit", payload, JsonOptions, cancellationToken);
+        await EnsureSuccessOrThrowAsync(response, cancellationToken);
+    }
+
+    public async Task DeleteCareerPageAsync(
+        string baseUrl,
+        string apiKey,
+        Guid id,
+        CancellationToken cancellationToken = default)
+    {
+        var client = CreateClient(baseUrl, apiKey);
+        var response = await client.DeleteAsync($"api/career-pages/{id}", cancellationToken);
+        await EnsureSuccessOrThrowAsync(response, cancellationToken);
+    }
+
     private static async Task EnsureSuccessOrThrowAsync(HttpResponseMessage response, CancellationToken cancellationToken = default)
     {
         if (response.IsSuccessStatusCode)

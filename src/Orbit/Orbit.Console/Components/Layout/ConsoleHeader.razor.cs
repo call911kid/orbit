@@ -15,6 +15,7 @@ public partial class ConsoleHeader : ComponentBase, IDisposable
     [
         new(ConsoleUrls.Channels, "Channels", s => s.Profiles.Count, ConsoleUrls.IsChannelsPath),
         new(ConsoleUrls.Exclusions, "Excluded", s => s.ExcludedCompanies.Count, p => p.Equals("exclusions", StringComparison.OrdinalIgnoreCase)),
+        new(ConsoleUrls.CareerPages, "Career Pages", s => s.CareerPageStats.TotalCount, p => p.Equals("career-pages", StringComparison.OrdinalIgnoreCase)),
         new(ConsoleUrls.Jobs, "Jobs", s => s.JobStats.TotalCount, p => p.Equals("jobs", StringComparison.OrdinalIgnoreCase)),
         new(ConsoleUrls.ApiKeys, "API Keys", s => s.ApiKeys.Count, p => p.Equals("api-keys", StringComparison.OrdinalIgnoreCase))
     ];

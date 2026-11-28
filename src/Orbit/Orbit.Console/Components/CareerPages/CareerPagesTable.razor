@@ -1,0 +1,151 @@
+@namespace Orbit.Console.Components.CareerPages
+@using Orbit.Console.Components.Common
+
+<div class="overflow-x-auto border border-slate-200/90 rounded-lg bg-white/90 shadow-2xs">
+    <table class="w-full text-left text-[11px] font-mono divide-y divide-slate-200/80 table-fixed">
+        <thead class="bg-slate-50/70 text-slate-400 font-medium uppercase tracking-wider">
+            <tr>
+                <th class="py-2 px-3 w-12 whitespace-nowrap">#</th>
+                <th class="py-2 px-3 w-44 whitespace-nowrap">Company</th>
+                <th class="py-2 px-3 min-w-[220px] whitespace-nowrap">URL</th>
+                <th class="py-2 px-3 w-32 whitespace-nowrap">Last Visit</th>
+                <th class="py-2 px-3 w-56 whitespace-nowrap">Notes</th>
+                <th class="py-2 px-3 w-52 whitespace-nowrap">Ops</th>
+            </tr>
+        </thead>
+        <tbody class="divide-y divide-slate-100 bg-white">
+            @if (IsLoading)
+            {
+                <tr>
+                    <td colspan="6" class="py-8 text-center text-slate-400 font-mono text-xs">
+                        <span class="inline-block w-2 h-2 rounded-full bg-[#0f766e] animate-ping mr-2"></span>
+                        Loading career pages...
+                    </td>
+                </tr>
+            }
+            else if (!string.IsNullOrWhiteSpace(ErrorMessage))
+            {
+                <tr>
+                    <td colspan="6" class="py-8 text-center text-rose-600 font-mono text-xs">
+                        <span>@ErrorMessage</span>
+                        <button type="button"
+                                @onclick="OnRetry"
+                                class="ml-3 px-2.5 py-1 rounded border border-rose-200 hover:bg-rose-50 font-semibold cursor-pointer">
+                            Retry
+                        </button>
+                    </td>
+                </tr>
+            }
+            else if (Items.Count == 0)
+            {
+                <tr>
+                    <td colspan="6" class="py-8 text-center text-slate-400 font-mono text-xs">
+                        @(HasActiveFilters
+                            ? "No career pages found matching criteria."
+                            : "No career pages tracked yet. Add a company career URL above.")
+                    </td>
+                </tr>
+            }
+            else
+            {
+                @for (var i = 0; i < Items.Count; i++)
+                {
+                    var item = Items[i];
+                    var rowNumber = StartRowNumber + i;
+                    var isNearBottom = i >= Items.Count - 2;
+                    var isConfirmingDelete = pendingDeleteId == item.Id;
+                    var isStamping = BusyStampId == item.Id;
+                    var isDeleting = BusyDeleteId == item.Id;
+
+                    <tr @key="item.Id" class="hover:bg-slate-50/80 transition-colors group relative hover:z-50">
+                        <td class="py-2 px-3 text-slate-400 whitespace-nowrap">@rowNumber</td>
+
+                        <td class="py-2 px-3">
+                            <span class="font-sans font-bold text-xs text-slate-900 block truncate" title="@item.CompanyName">
+                                @item.CompanyName
+                            </span>
+                        </td>
+
+                        <td class="py-2 px-3">
+                            <TruncatedTextPopover Text="@item.Url"
+                                                  Href="@item.Url"
+                                                  Kicker="URL"
+                                                  IsNearBottom="@isNearBottom"
+                                                  TextClass="text-[#0f766e] hover:text-[#115e59] hover:underline no-underline"
+                                                  PopoverTextClass="font-mono text-slate-800 break-all"
+                                                  PopoverWidthClass="w-full min-w-[260px] max-w-md" />
+                        </td>
+
+                        <td class="py-2 px-3 whitespace-nowrap" title="@CareerPageDisplayHelper.FormatExactLocal(item.LastVisitedAt, UserTimeZone)">
+                            @if (item.LastVisitedAt.HasValue)
+                            {
+                                <span class="text-slate-600">@CareerPageDisplayHelper.FormatLastVisitRelative(item.LastVisitedAt)</span>
+                            }
+                            else
+                            {
+                                <span class="text-amber-600 font-semibold">Never</span>
+                            }
+                        </td>
+
+                        <td class="py-2 px-3 font-sans text-slate-500">
+                            @if (!string.IsNullOrWhiteSpace(item.Notes))
+                            {
+                                <TruncatedTextPopover Text="@item.Notes"
+                                                      Kicker="Notes"
+                                                      IsNearBottom="@isNearBottom"
+                                                      TextClass="text-xs text-slate-600"
+                                                      PopoverWidthClass="w-full min-w-[220px] max-w-sm" />
+                            }
+                            else
+                            {
+                                <span class="text-slate-300 font-mono">—</span>
+                            }
+                        </td>
+
+                        <td class="py-2 px-3 whitespace-nowrap">
+                            @if (isConfirmingDelete)
+                            {
+                                <span class="inline-flex items-center gap-1.5">
+                                    <button type="button"
+                                            disabled="@isDeleting"
+                                            @onclick="() => ConfirmDeleteAsync(item.Id)"
+                                            class="px-2 py-0.5 rounded bg-rose-600 hover:bg-rose-700 disabled:opacity-50 text-white font-semibold cursor-pointer">
+                                        Confirm
+                                    </button>
+                                    <button type="button"
+                                            @onclick="CancelDelete"
+                                            class="px-2 py-0.5 rounded border border-slate-200 text-slate-500 hover:bg-slate-100 cursor-pointer">
+                                        Cancel
+                                    </button>
+                                </span>
+                            }
+                            else
+                            {
+                                <span class="inline-flex items-center gap-2">
+                                    <button type="button"
+                                            disabled="@(isStamping || isDeleting)"
+                                            @onclick="() => OnStampVisit.InvokeAsync(item.Id)"
+                                            class="text-[#0f766e] hover:underline font-bold disabled:opacity-50 cursor-pointer">
+                                        @(isStamping ? "[...]" : "[LOG VISIT]")
+                                    </button>
+                                    <button type="button"
+                                            disabled="@(isStamping || isDeleting)"
+                                            @onclick="() => OnEdit.InvokeAsync(item)"
+                                            class="text-slate-600 hover:text-slate-900 hover:underline disabled:opacity-50 cursor-pointer">
+                                        [EDIT]
+                                    </button>
+                                    <button type="button"
+                                            disabled="@(isStamping || isDeleting)"
+                                            @onclick="() => RequestDelete(item.Id)"
+                                            class="text-rose-600 hover:underline disabled:opacity-50 cursor-pointer">
+                                        [DEL]
+                                    </button>
+                                </span>
+                            }
+                        </td>
+                    </tr>
+                }
+            }
+        </tbody>
+    </table>
+</div>
