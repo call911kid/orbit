@@ -4,5 +4,6 @@ namespace Orbit.Common.Enums
     {
         LinkedIn = 1,
         CustomCareerPage = 2,
+        Bayt = 3,
     }
 }

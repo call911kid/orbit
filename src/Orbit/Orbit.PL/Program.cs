@@ -49,6 +49,7 @@ builder.Services.AddAutoMapper(cfg => { }, typeof(Orbit.BLL.DI.DependencyInjecti
 
 // Register Posting Providers
 builder.Services.AddLinkedInProvider();
+builder.Services.AddBaytProvider();
 
 // Register Orbit Console
 builder.Services.AddOrbitConsole();
