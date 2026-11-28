@@ -16,6 +16,7 @@ public class JobPostingMappingProfile : Profile
             .ForMember(dest => dest.DescriptionSnippet, opt => opt.MapFrom(src => string.IsNullOrWhiteSpace(src.DescriptionSnippet) ? null : src.DescriptionSnippet.Trim()))
             .ForMember(dest => dest.Id, opt => opt.Ignore())
             .ForMember(dest => dest.CreatedAt, opt => opt.Ignore())
-            .ForMember(dest => dest.IsDeleted, opt => opt.Ignore());
+            .ForMember(dest => dest.IsDeleted, opt => opt.Ignore())
+            .ForMember(dest => dest.IsApplied, opt => opt.Ignore());
     }
 }

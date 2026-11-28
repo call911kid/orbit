@@ -33,6 +33,10 @@ public class JobPostingConfiguration : IEntityTypeConfiguration<JobPosting>
         builder.Property(jp => jp.DescriptionSnippet)
             .HasMaxLength(2000);
 
+        builder.Property(jp => jp.IsApplied)
+            .IsRequired()
+            .HasDefaultValue(false);
+
         builder.HasIndex(jp => new { jp.Source, jp.Url })
             .IsUnique();
 

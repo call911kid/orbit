@@ -1,9 +1,11 @@
 using System;
 using System.Threading;
 using System.Threading.Tasks;
+using Orbit.BLL.Commands.JobPostings;
 using Orbit.BLL.Queries.JobPostings;
 using Orbit.Common.Enums;
 using Orbit.Common.Pagination;
+using Orbit.PL.Contracts.JobPostings;
 using Orbit.PL.Responses;
 using MediatR;
 using Microsoft.AspNetCore.Authorization;
@@ -29,12 +31,24 @@ public class JobPostingsController : ControllerBase
         [FromQuery] PostingSource? source,
         [FromQuery] string? search,
         [FromQuery] bool? isBlocked,
+        [FromQuery] bool? isApplied,
         CancellationToken cancellationToken)
     {
-        var query = new GetJobPostingsQuery(paging, source, search, isBlocked);
+        var query = new GetJobPostingsQuery(paging, source, search, isBlocked, isApplied);
         var result = await _mediator.Send(query, cancellationToken);
 
         return Ok(ApiResponse.Success(result));
+    }
+
+    [Authorize(Roles = $"{Roles.Admin},{Roles.Agent}")]
+    [HttpPut("{id:guid}/applied")]
+    public async Task<IActionResult> SetApplied(
+        Guid id,
+        [FromBody] SetJobPostingAppliedRequest request,
+        CancellationToken cancellationToken)
+    {
+        await _mediator.Send(new SetJobPostingAppliedStatusCommand(id, request.IsApplied), cancellationToken);
+        return Ok(ApiResponse.Success());
     }
 
     [HttpGet("stats")]

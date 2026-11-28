@@ -14,5 +14,6 @@ namespace Orbit.DAL.Models
         public DateTime? PostedAt { get; set; }
         public PostingSource Source { get; set; }
         public string? DescriptionSnippet { get; set; }
+        public bool IsApplied { get; set; }
     }
 }
