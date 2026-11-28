@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <style>
+    .slab { fill: #0f172a; }
+    .dot { fill: #0f766e; }
+    @media (prefers-color-scheme: dark) {
+      .slab { fill: #f8fafc; }
+      .dot { fill: #14b8a6; }
+    }
+  </style>
+  <defs>
+    <mask id="cut">
+      <rect width="64" height="64" fill="#ffffff"/>
+      <line x1="6" y1="58" x2="58" y2="6" stroke="#000000" stroke-width="11.5" stroke-linecap="round"/>
+    </mask>
+  </defs>
+  <rect class="slab" x="6" y="6" width="52" height="52" rx="15" mask="url(#cut)"/>
+  <circle class="dot" cx="48" cy="16" r="6.5"/>
+</svg>
