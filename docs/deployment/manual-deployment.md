@@ -1,6 +1,6 @@
 # Manual Deployment
 
-Instructions for publishing and hosting Klario directly on a local server, VM, or self-hosted host without automated CI/CD.
+Instructions for publishing and hosting the app directly on a local server, VM, or self-hosted host without automated CI/CD.
 
 ## Prerequisites
 
@@ -12,7 +12,7 @@ Instructions for publishing and hosting Klario directly on a local server, VM, o
 Generate the published binaries in Release configuration:
 
 ```powershell
-dotnet publish src/Klario/Klario.PL/Klario.PL.csproj -c Release -o ./publish
+dotnet publish src/Orbit/Orbit.PL/Orbit.PL.csproj -c Release -o ./publish
 ```
 
 ## Configure Production Settings
@@ -25,7 +25,7 @@ Copy-Item appsettings.example ./publish/appsettings.json
 
 Edit `./publish/appsettings.json` with production values:
 - `ConnectionStrings:DefaultConnection`: Production SQL Server connection string
-- `Authentication:ApiKey`: Secret API key for endpoint authorization
+- `Authentication:ApiKey`: Master admin API key for endpoint authorization; it cannot be changed from within the system itself and can only be changed by updating this configuration value
 - `Console:Enabled`: `true` to serve the web dashboard, `false` to disable it
 
 ## Run Service
@@ -34,7 +34,7 @@ Run directly using the .NET runtime:
 
 ```powershell
 cd ./publish
-dotnet Klario.PL.dll
+dotnet Orbit.PL.dll
 ```
 
 > Note: EF Core database migrations apply automatically on application startup.

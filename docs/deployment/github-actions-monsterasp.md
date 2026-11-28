@@ -4,7 +4,7 @@ Automated deployment is configured using `.github/workflows/deploy.yml` on push 
 
 ## Hosting Overview
 
-MonsterASP provides free ASP.NET Core website hosting and a free Microsoft SQL Server database suitable for running Klario.
+MonsterASP provides free ASP.NET Core website hosting and a free Microsoft SQL Server database suitable for running the app.
 
 ## Required GitHub Secrets
 
