@@ -1,4 +1,11 @@
-# Orbit
+<div align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset=".github/assets/icon-dark.svg" />
+    <source media="(prefers-color-scheme: light)" srcset=".github/assets/icon-light.svg" />
+    <img src=".github/assets/icon-light.svg" alt="Orbit logo" width="72" height="72" />
+  </picture>
+  <h1>Orbit</h1>
+</div>
 
 Orbit is a self-hosted job monitoring platform designed to run on your own server. It continuously tracks openings across multiple hiring sources, filters postings based on your exact career preferences, and delivers real-time alerts the moment matching opportunities are published. It began as a learning project and evolved into a personal monitoring service.
 
