@@ -61,12 +61,14 @@ public sealed class OrbitApiClient
                 Name = s.Source switch
                 {
                     PostingSource.LinkedIn => "LinkedIn Jobs",
+                    PostingSource.Bayt => "Bayt Jobs",
                     PostingSource.CustomCareerPage => "Custom Career Pages",
                     _ => s.Source.ToString()
                 },
                 Subtitle = s.Source switch
                 {
                     PostingSource.LinkedIn => "Guest HTTP Ingestion",
+                    PostingSource.Bayt => "Public HTML Ingestion",
                     PostingSource.CustomCareerPage => "Direct ATS Crawl",
                     _ => "Job Scraper"
                 },

@@ -165,7 +165,7 @@ public partial class ChannelEditor : ComponentBase, IDisposable
     private async Task AddScheduleAsync(PostingSource source)
     {
         if (Profile is null) return;
-        var (name, subtitle, defaultInterval) = GetSourceMetadata(source);
+        var (name, subtitle, defaultInterval, _) = GetSourceMetadata(source);
         await State.AddScheduleAsync(Profile, source, name, subtitle, defaultInterval);
     }
 
@@ -194,12 +194,15 @@ public partial class ChannelEditor : ComponentBase, IDisposable
         }
     }
 
-    private static (string Name, string Subtitle, int DefaultInterval) GetSourceMetadata(PostingSource source) =>
+    private static readonly PostingSource[] ScrapingSources = [PostingSource.LinkedIn, PostingSource.Bayt];
+
+    private static (string Name, string Subtitle, int DefaultInterval, string IconUrl) GetSourceMetadata(PostingSource source) =>
         source switch
         {
-            PostingSource.LinkedIn => ("LinkedIn", "Public HTTP Ingestion", 15),
-            PostingSource.CustomCareerPage => ("Career Pages", "Direct ATS Crawl", 30),
-            _ => (source.ToString(), "Job Engine", 30)
+            PostingSource.LinkedIn => ("LinkedIn", "Public HTTP Ingestion", 15, "https://cdn.jsdelivr.net/gh/devicons/devicon/icons/linkedin/linkedin-original.svg"),
+            PostingSource.Bayt => ("Bayt", "Public HTML Ingestion", 15, "https://secure.b8cdn.com/bayt/assets/b8static/favicon/js/favicon.svg"),
+            PostingSource.CustomCareerPage => ("Career Pages", "Direct ATS Crawl", 30, string.Empty),
+            _ => (source.ToString(), "Job Engine", 30, string.Empty)
         };
 
     private void HandleStateChanged() => InvokeAsync(StateHasChanged);

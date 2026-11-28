@@ -242,52 +242,54 @@
                 <div class="text-xs font-bold text-slate-400 uppercase tracking-wider">Scraping Sources</div>
 
                 <div class="flex flex-wrap items-center gap-2.5">
-                    @{
-                        var linkedInSchedule = Profile.Schedules.FirstOrDefault(s => s.Source == PostingSource.LinkedIn);
-                        var isConnected = linkedInSchedule is not null;
-                        var isOnline = isConnected && linkedInSchedule!.IsEnabled;
-                        var isExpanded = expandedSource == PostingSource.LinkedIn;
+                    @foreach (var source in ScrapingSources)
+                    {
+                        var schedule = Profile.Schedules.FirstOrDefault(s => s.Source == source);
+                        var isConnected = schedule is not null;
+                        var isOnline = isConnected && schedule!.IsEnabled;
+                        var isExpanded = expandedSource == source;
+                        var (sourceName, _, _, iconUrl) = GetSourceMetadata(source);
+
+                        <button type="button"
+                                @key="source"
+                                class="inline-flex items-center gap-2 p-1.5 pr-3 rounded-full border transition-all cursor-pointer shadow-xs select-none @(isExpanded ? "border-[#0f766e] bg-[#f0fdfa] ring-2 ring-[#0f766e]/20" : (isOnline ? "bg-white border-slate-200 hover:border-slate-300" : "bg-slate-50 border-slate-200 text-slate-500"))"
+                                @onclick="() => ToggleExpandSource(source)">
+
+                            <img src="@iconUrl" alt="@sourceName" class="w-6 h-6 rounded-full object-cover shrink-0 shadow-2xs" />
+
+                            <span class="text-xs font-bold text-slate-900">@sourceName</span>
+
+                            @if (isConnected)
+                            {
+                                <span class="px-2 py-0.5 rounded-full text-[10px] font-mono font-bold @(isOnline ? "bg-teal-50 text-[#0f766e] border border-teal-200" : "bg-slate-100 text-slate-500 border border-slate-200")">
+                                    @(isOnline ? $"{schedule!.IntervalMinutes}m" : "Paused")
+                                </span>
+                                <span class="w-2 h-2 rounded-full @(isOnline ? "bg-emerald-500 animate-pulse" : "bg-slate-300")"></span>
+                            }
+                            else
+                            {
+                                <span class="text-[10px] font-mono text-slate-400">Offline</span>
+                            }
+
+                            <span class="text-[10px] text-slate-400 transition-transform duration-200 @(isExpanded ? "rotate-180 text-[#0f766e]" : "")">▼</span>
+                        </button>
                     }
-
-                    <button type="button" 
-                            class="inline-flex items-center gap-2 p-1.5 pr-3 rounded-full border transition-all cursor-pointer shadow-xs select-none @(isExpanded ? "border-[#0f766e] bg-[#f0fdfa] ring-2 ring-[#0f766e]/20" : (isOnline ? "bg-white border-slate-200 hover:border-slate-300" : "bg-slate-50 border-slate-200 text-slate-500"))"
-                            @onclick="() => ToggleExpandSource(PostingSource.LinkedIn)">
-                        
-                        <div class="w-6 h-6 rounded-full bg-[#0A66C2] flex items-center justify-center p-1 text-white shrink-0 shadow-2xs">
-                            <svg viewBox="0 0 24 24" fill="white" class="w-full h-full"><path d="M19 3a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h14m-.5 15.5v-5.3a3.26 3.26 0 0 0-3.26-3.26c-.85 0-1.84.52-2.28 1.3v-1.11h-2.79v8.37h2.79v-4.93c0-.77.62-1.4 1.39-1.4a1.4 1.4 0 0 1 1.4 1.4v4.93h2.75M6.46 10.9v8.37H9.2V10.9H6.46M7.83 6.25c-.91 0-1.64.73-1.64 1.64s.73 1.64 1.64 1.64 1.64-.73 1.64-1.64-.73-1.64-1.64Z"/></svg>
-                        </div>
-
-                        <span class="text-xs font-bold text-slate-900">LinkedIn</span>
-
-                        @if (isConnected)
-                        {
-                            <span class="px-2 py-0.5 rounded-full text-[10px] font-mono font-bold @(isOnline ? "bg-teal-50 text-[#0f766e] border border-teal-200" : "bg-slate-100 text-slate-500 border border-slate-200")">
-                                @(isOnline ? $"{linkedInSchedule!.IntervalMinutes}m" : "Paused")
-                            </span>
-                            <span class="w-2 h-2 rounded-full @(isOnline ? "bg-emerald-500 animate-pulse" : "bg-slate-300")"></span>
-                        }
-                        else
-                        {
-                            <span class="text-[10px] font-mono text-slate-400">Offline</span>
-                        }
-
-                        <span class="text-[10px] text-slate-400 transition-transform duration-200 @(isExpanded ? "rotate-180 text-[#0f766e]" : "")">▼</span>
-                    </button>
                 </div>
 
-                @if (expandedSource == PostingSource.LinkedIn)
+                @if (expandedSource is { } activeSource)
                 {
-                    var schedule = Profile.Schedules.FirstOrDefault(s => s.Source == PostingSource.LinkedIn);
+                    var schedule = Profile.Schedules.FirstOrDefault(s => s.Source == activeSource);
                     var isConnectedSched = schedule is not null;
                     var isOnlineSched = isConnectedSched && schedule!.IsEnabled;
+                    var (activeSourceName, _, _, _) = GetSourceMetadata(activeSource);
 
                     <div class="p-3.5 rounded-xl border border-teal-200 bg-white shadow-xs transition-all animate-in fade-in duration-150">
                         @if (isConnectedSched)
                         {
                             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                                 <div class="flex items-center gap-3">
-                                    <button type="button" 
-                                            class="w-10 h-5 rounded-full p-0.5 transition-colors cursor-pointer flex items-center shrink-0 @(isOnlineSched ? "bg-[#0f766e] justify-end" : "bg-slate-300 justify-start")" 
+                                    <button type="button"
+                                            class="w-10 h-5 rounded-full p-0.5 transition-colors cursor-pointer flex items-center shrink-0 @(isOnlineSched ? "bg-[#0f766e] justify-end" : "bg-slate-300 justify-start")"
                                             @onclick="() => ToggleScheduleStatusAsync(schedule!)"
                                             title="@(isOnlineSched ? "Pause scraping" : "Resume scraping")">
                                         <span class="w-4 h-4 rounded-full bg-white shadow-xs"></span>
@@ -303,22 +305,22 @@
                                         @foreach (var (lbl, val) in new[] { ("1m", 1), ("15m", 15), ("30m", 30), ("1h", 60), ("2h", 120) })
                                         {
                                             var isSel = schedule!.IntervalMinutes == val;
-                                            <button type="button" 
-                                                    class="px-2.5 py-0.5 rounded text-center transition-all cursor-pointer @(isSel ? "bg-white font-bold text-[#0f766e] shadow-xs" : "text-slate-600 hover:text-slate-900")" 
+                                            <button type="button"
+                                                    class="px-2.5 py-0.5 rounded text-center transition-all cursor-pointer @(isSel ? "bg-white font-bold text-[#0f766e] shadow-xs" : "text-slate-600 hover:text-slate-900")"
                                                     @onclick="() => UpdateScheduleIntervalAsync(schedule!, val)">
                                                 @lbl
                                             </button>
                                         }
                                     </div>
                                     <div class="relative w-20">
-                                        <input type="number" 
-                                               min="1" 
-                                               class="w-full text-xs font-mono font-bold text-slate-800 text-center py-1 pr-5 pl-1 rounded-lg border border-slate-200 bg-white focus:outline-none focus:ring-1 focus:ring-[#0f766e]" 
+                                        <input type="number"
+                                               min="1"
+                                               class="w-full text-xs font-mono font-bold text-slate-800 text-center py-1 pr-5 pl-1 rounded-lg border border-slate-200 bg-white focus:outline-none focus:ring-1 focus:ring-[#0f766e]"
                                                value="@schedule!.IntervalMinutes"
                                                @onchange="(e) => HandleIntervalInputChange(schedule!, e)" />
                                         <span class="absolute right-1.5 top-1/2 -translate-y-1/2 text-slate-400 text-[10px] font-mono pointer-events-none">m</span>
                                     </div>
-                                    <button type="button" 
+                                    <button type="button"
                                             class="text-xs text-slate-400 hover:text-slate-700 p-1 cursor-pointer leading-none ml-1"
                                             title="Close"
                                             @onclick="() => expandedSource = null">
@@ -330,11 +332,11 @@
                         else
                         {
                             <div class="flex items-center justify-between text-xs">
-                                <span class="text-slate-500">LinkedIn scraper is currently disconnected.</span>
-                                <button type="button" 
+                                <span class="text-slate-500">@activeSourceName scraper is currently disconnected.</span>
+                                <button type="button"
                                         class="px-3 py-1.5 rounded-lg bg-[#0f766e] hover:bg-[#115e59] text-white font-semibold shadow-xs transition-colors cursor-pointer"
-                                        @onclick="() => AddScheduleAsync(PostingSource.LinkedIn)">
-                                    + Connect LinkedIn
+                                        @onclick="() => AddScheduleAsync(activeSource)">
+                                    + Connect @activeSourceName
                                 </button>
                             </div>
                         }
