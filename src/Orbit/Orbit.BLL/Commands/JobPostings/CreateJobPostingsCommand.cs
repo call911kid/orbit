@@ -19,7 +19,9 @@ public sealed record CreateJobPostingItem(
 );
 
 public record CreateJobPostingsCommand(
-    IReadOnlyList<CreateJobPostingItem> Postings
+    IReadOnlyList<CreateJobPostingItem> Postings,
+    DiscoveryOrigin DiscoveryOrigin = DiscoveryOrigin.System,
+    string? DiscoveredBy = "System"
 ) : IRequest<IReadOnlyList<CreateJobPostingItem>>;
 
 public class CreateJobPostingsCommandHandler : IRequestHandler<CreateJobPostingsCommand, IReadOnlyList<CreateJobPostingItem>>
@@ -43,6 +45,12 @@ public class CreateJobPostingsCommandHandler : IRequestHandler<CreateJobPostings
         var pending = _mapper.Map<List<JobPosting>>(request.Postings)
             .DistinctBy(p => ToKey(p.Source, p.Url))
             .ToList();
+
+        foreach (var posting in pending)
+        {
+            posting.DiscoveryOrigin = request.DiscoveryOrigin;
+            posting.DiscoveredBy = request.DiscoveredBy;
+        }
 
         var inserted = new List<JobPosting>();
 

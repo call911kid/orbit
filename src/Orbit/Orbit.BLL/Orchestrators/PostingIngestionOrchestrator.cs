@@ -98,7 +98,13 @@ public class PostingIngestionOrchestratorHandler : IRequestHandler<PostingIngest
                 DescriptionSnippet: p.DescriptionSnippet))
             .ToList();
 
-        var createdItems = await _mediator.Send(new CreateJobPostingsCommand(items), cancellationToken);
+        var discoveredBy = $"Profile:{profile.Name}";
+        if (discoveredBy.Length > 100)
+            discoveredBy = discoveredBy[..100];
+
+        var createdItems = await _mediator.Send(
+            new CreateJobPostingsCommand(items, DiscoveryOrigin.System, discoveredBy), 
+            cancellationToken);
         if (createdItems.Count == 0)
             return;
 

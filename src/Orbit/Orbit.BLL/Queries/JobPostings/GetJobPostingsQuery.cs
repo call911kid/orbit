@@ -30,7 +30,9 @@ public sealed record GetJobPostingsResponse(
     string? DescriptionSnippet,
     DateTime CreatedAt,
     bool IsCompanyBlocked,
-    bool IsApplied
+    bool IsApplied,
+    DiscoveryOrigin DiscoveryOrigin = DiscoveryOrigin.System,
+    string? DiscoveredBy = null
 );
 
 public class GetJobPostingsQueryHandler : IRequestHandler<GetJobPostingsQuery, PagedResponse<GetJobPostingsResponse>>
@@ -92,7 +94,9 @@ public class GetJobPostingsQueryHandler : IRequestHandler<GetJobPostingsQuery, P
                 p.DescriptionSnippet,
                 p.CreatedAt,
                 _context.ExcludedCompanies.Any(e => e.NormalizedName == p.Company.Trim().ToLower()),
-                p.IsApplied
+                p.IsApplied,
+                p.DiscoveryOrigin,
+                p.DiscoveredBy
             ))
             .ToListAsync(cancellationToken);
 

@@ -15,5 +15,7 @@ namespace Orbit.DAL.Models
         public PostingSource Source { get; set; }
         public string? DescriptionSnippet { get; set; }
         public bool IsApplied { get; set; }
+        public DiscoveryOrigin DiscoveryOrigin { get; set; } = DiscoveryOrigin.System;
+        public string? DiscoveredBy { get; set; }
     }
 }
