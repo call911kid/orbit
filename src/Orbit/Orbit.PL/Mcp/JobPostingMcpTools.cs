@@ -56,4 +56,13 @@ public sealed class JobPostingMcpTools(ISender sender, IHttpContextAccessor http
         sender.Send(
             new GetJobPostingsQuery(new PagingQuery(page, pageSize), source, search, isBlocked, isApplied),
             cancellationToken);
+
+    //create a new tool to mark job postings as applied
+    [McpServerTool(Name = "mark_job_posting_as_applied", Destructive = false, Idempotent = true)]
+    [Description("Mark a job posting as applied.")]
+    public Task MarkJobPostingAsAppliedAsync(
+        [Required]Guid id,
+        [Required] bool isApplied,
+        CancellationToken cancellationToken = default) =>
+        sender.Send(new SetJobPostingAppliedStatusCommand(id, isApplied), cancellationToken);
 }
