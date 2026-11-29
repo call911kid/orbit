@@ -96,7 +96,7 @@
                             <td class="py-2.5 px-3 whitespace-nowrap text-xs font-mono">
                                 <span class="text-slate-500">@FormatDiscoveredTime(job.CreatedAt)</span>
                                 <span class="text-slate-300 mx-1">·</span>
-                                @if (job.DiscoveryOrigin == DiscoveryOrigin.Agent && !string.IsNullOrWhiteSpace(job.DiscoveredBy))
+                                @if (!string.IsNullOrWhiteSpace(job.DiscoveredBy))
                                 {
                                     <span class="text-slate-800 font-bold">@job.DiscoveredBy</span>
                                 }

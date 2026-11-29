@@ -15,6 +15,8 @@ public static class McpExtensions
 
     public static IServiceCollection AddOrbitMcp(this IServiceCollection services)
     {
+        services.AddHttpContextAccessor();
+
         services
             .AddMcpServer()
             .WithHttpTransport(options => options.Stateless = true)

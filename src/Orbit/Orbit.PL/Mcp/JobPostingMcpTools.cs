@@ -12,7 +12,7 @@ namespace Orbit.PL.Mcp;
 public sealed record JobPostingMatchResult(string Url, bool Exists);
 
 [McpServerToolType]
-public sealed class JobPostingMcpTools(ISender sender)
+public sealed class JobPostingMcpTools(ISender sender, IHttpContextAccessor httpContextAccessor)
 {
     [McpServerTool(Name = "verify_jobs_exist", ReadOnly = true, Idempotent = true)]
     [Description("Check which job URLs already exist for a source.")]
@@ -36,7 +36,11 @@ public sealed class JobPostingMcpTools(ISender sender)
         CancellationToken cancellationToken = default)
     {
         McpInputValidator.ValidatePostings(postings);
-        return sender.Send(new CreateJobPostingsCommand(postings), cancellationToken);
+        var discoveredBy = httpContextAccessor.HttpContext?.User?.Identity?.Name;
+
+        return sender.Send(
+            new CreateJobPostingsCommand(postings, DiscoveryOrigin.Agent, discoveredBy),
+            cancellationToken);
     }
 
     [McpServerTool(Name = "list_job_postings", ReadOnly = true, Idempotent = true)]
