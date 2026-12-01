@@ -10,7 +10,7 @@ namespace Orbit.BLL.Queries.JobPostings;
 
 public record GetJobPostingStatsQuery : IRequest<JobPostingStatsResponse>;
 
-public sealed record JobPostingStatsResponse(int TodayCount, int WeekCount, int TotalCount);
+public sealed record JobPostingStatsResponse(int TodayCount, int WeekCount, int TotalCount, int AppliedCount);
 
 public class GetJobPostingStatsQueryHandler : IRequestHandler<GetJobPostingStatsQuery, JobPostingStatsResponse>
 {
@@ -32,10 +32,11 @@ public class GetJobPostingStatsQueryHandler : IRequestHandler<GetJobPostingStats
             .Select(g => new JobPostingStatsResponse(
                 g.Count(j => j.CreatedAt >= todayUtc),
                 g.Count(j => j.CreatedAt >= weekStartUtc),
-                g.Count()
+                g.Count(),
+                g.Count(j => j.IsApplied)
             ))
             .FirstOrDefaultAsync(cancellationToken);
 
-        return stats ?? new JobPostingStatsResponse(0, 0, 0);
+        return stats ?? new JobPostingStatsResponse(0, 0, 0, 0);
     }
 }

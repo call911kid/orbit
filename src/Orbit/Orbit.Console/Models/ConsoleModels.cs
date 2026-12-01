@@ -109,7 +109,7 @@ public sealed record SearchProfileApiDto(
     DateTime CreatedAt
 );
 
-public sealed record JobPostingStatsModel(int TodayCount, int WeekCount, int TotalCount);
+public sealed record JobPostingStatsModel(int TodayCount, int WeekCount, int TotalCount, int AppliedCount = 0);
 
 public sealed record JobPostingDto(
     Guid Id,
